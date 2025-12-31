@@ -329,15 +329,27 @@ const GameSandbox: FC = () => {
       // If Y ranges don't overlap, skip this barrier
       if (playerBottom <= barrierTop || playerTop >= barrierBottom) continue;
       
-      // Y ranges overlap, now check X collision
-      const playerLeft = newX;
-      const playerRight = newX + size;
+      // Y ranges overlap, now check if player is trying to CROSS the barrier
+      const currentLeft = x;
+      const currentRight = x + size;
+      const newLeft = newX;
+      const newRight = newX + size;
       const barrierLeft = barrier.x;
       const barrierRight = barrier.x2;
       
-      // If new position would overlap with barrier, movement is blocked
-      if (playerRight > barrierLeft && playerLeft < barrierRight) {
-        return false;
+      // Check if barrier is in the PATH of movement (crossing detection)
+      if (dir === 'r') {
+        // Moving right: barrier must be between current right edge and new right edge
+        if (barrierRight > currentRight && barrierLeft < newRight) {
+          // -----
+          return true;
+        }
+      } else {
+        // Moving left: barrier must be between new left edge and current left edge
+        if (barrierLeft < currentLeft && barrierRight > newLeft) {
+          // -----
+          return true;
+        }
       }
     }
     return true;
@@ -360,15 +372,27 @@ const GameSandbox: FC = () => {
       // If X ranges don't overlap, skip this barrier
       if (playerRight <= barrierLeft || playerLeft >= barrierRight) continue;
       
-      // X ranges overlap, now check Y collision
-      const playerTop = newY;
-      const playerBottom = newY + size;
+      // X ranges overlap, now check if player is trying to CROSS the barrier
+      const currentTop = y;
+      const currentBottom = y + size;
+      const newTop = newY;
+      const newBottom = newY + size;
       const barrierTop = barrier.y;
       const barrierBottom = barrier.y2;
       
-      // If new position would overlap with barrier, movement is blocked
-      if (playerBottom > barrierTop && playerTop < barrierBottom) {
-        return false;
+      // Check if barrier is in the PATH of movement (crossing detection)
+      if (dir === 'd') {
+        // Moving down: barrier must be between current bottom edge and new bottom edge
+        if (barrierBottom > currentBottom && barrierTop < newBottom) {
+          // -----
+          return true;
+        }
+      } else {
+        // Moving up: barrier must be between new top edge and current top edge
+        if (barrierTop < currentTop && barrierBottom > newTop) {
+          // -----
+          return true;
+        }
       }
     }
     return true;
